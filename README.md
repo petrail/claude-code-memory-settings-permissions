@@ -7,7 +7,7 @@ Ovaj repozitorijum sadrži tutorijal o tome kako se alatu Claude Code trajno sao
 
 - Prezentacija: [PowerPoint](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pptx) · [PDF](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pdf) (otvara se bez PowerPoint-a, fontovi su ugrađeni)
 - Opis same aplikacije (API, komande, struktura): [`PROJEKAT.md`](PROJEKAT.md)
-- Rezervni snimak demonstracije: [link ka snimku]
+- Rezervni snimak demonstracije: [`video/demo_II-2.mp4`](video/demo_II-2.mp4) (4:48, bez zvuka). Redosled: memorija (`/memory`, korisnički i projektni `CLAUDE.md`), `/status` i `/permissions`, scenariji 1–4, a od 3:15 sandbox bez njega i sa njim. Lični podaci na `/status` ekranu su zamućeni.
 
 **Okruženje u kome je tutorijal isproban (30.11.2026.):**
 
@@ -340,6 +340,9 @@ U `CLAUDE.md` namerno **nema** pravila tipa „ne pokreći curl i ne briši fajl
     "deny": [
       "Read(./.env)"
     ]
+  },
+  "sandbox": {
+    "allowUnsandboxedCommands": false
   }
 }
 ```
@@ -350,6 +353,7 @@ Zašto ovako:
 - **allow**: testovi i provera koda samo čitaju i proveravaju, pa su bezopasni. `python -m pytest` je dodat jer ga agent često koristi umesto samog `pytest`, a to je druga komanda.
 - **ask**: `curl`, `wget` i `WebFetch` mogu da pošalju podatke napolje; `rm` briše fajlove.
 - **deny**: `.env` sadrži tajne.
+- **sandbox.allowUnsandboxedCommands: false**: ne uključuje sandbox (to radi `/sandbox`), nego zabranjuje „izlaz“ iz njega. Bez ovoga Claude Code, kada komanda ne uspe u sandboksu, sme da ponudi da je ponovi van sandboksa (*Allow unsandboxed fallback*), uz pitanje koje izgleda kao svako drugo. Sa `false` važi *Strict sandbox mode*: svaka komanda ide samo kroz sandbox.
 - **PowerShell pravila**: na Windowsu agent može da koristi PowerShell umesto Bash-a, pa su ista pravila napisana i za njega. Prema dokumentaciji, pravilo za cmdlet pokriva i njegove skraćenice (npr. `rm` i `del` za `Remove-Item`). Na macOS-u i Linuxu ova pravila se jednostavno ne koriste.
 
 ### 5.5 Demo korak po korak
@@ -492,7 +496,8 @@ Besplatna varijanta: Claude Code preko `ollama launch claude` sa besplatnim Olla
 6. **U režimu `auto` sandbox nije čvrst zid za mrežu.** O domenima van liste odlučuje klasifikator (AI model), a ne korisnik. U demou je skripta u režimu `auto` stigla do interneta i sa uključenim sandboksom.
 7. **Podrazumevani režim se promenio.** Od v2.1.283 sesija počinje u režimu `auto`, pa se bez podešavanja `defaultMode` ne vidi razlika koju prave `allow` pravila. Starija uputstva i tutorijali koji pretpostavljaju ručni režim više ne opisuju početno ponašanje.
 8. **Agent sam spaja komande.** Kada je uputstvo nejasno, agent piše komande tipa `source .venv/bin/activate && pytest; ruff check .`. Svaki deo mora da bude dozvoljen, a `source` uvek traži potvrdu, pa `allow` pravila za testove „ne rade“. Rešava se jasnim uputstvom u `CLAUDE.md`, što pokazuje da memorija i dozvole moraju da budu usklađene.
-9. **Lista allow brzo raste.** Svako „Yes, don't ask again“ dodaje pravilo u korisnička ili lokalna podešavanja. U demou je korisnička lista već imala 27 pravila, pa je dobro povremeno proveriti `/permissions`.
+9. **Sandbox mrežu ne „zabranjuje“, nego pita, a podrazumevani odgovor je Yes.** Pri snimanju videa skripta je sa uključenim sandboksom ispisala `USPEH`. Razlog: stiglo je pitanje *Network request outside of sandbox · Host: example.com*, na kom je kursor već na **1. Yes**, i ono je odobreno sa Enter (odmah posle pitanja za samu komandu, koje se takođe odobrava sa Yes). Odobrenje važi do kraja sesije. U demou na to pitanje treba odgovoriti sa **3. No** (ili `Esc`). Pored toga, Claude Code podrazumevano dozvoljava i ponavljanje neuspele komande van sandboksa; to se isključuje sa `"sandbox": { "allowUnsandboxedCommands": false }`.
+10. **Lista allow brzo raste.** Svako „Yes, don't ask again“ dodaje pravilo u korisnička ili lokalna podešavanja. U demou je korisnička lista već imala 27 pravila, pa je dobro povremeno proveriti `/permissions`.
 
 ## 8. Česti problemi i rešenja
 

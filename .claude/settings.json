@@ -21,5 +21,8 @@
     "deny": [
       "Read(./.env)"
     ]
+  },
+  "sandbox": {
+    "allowUnsandboxedCommands": false
   }
 }
