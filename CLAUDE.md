@@ -4,6 +4,7 @@ Zajednički primer projekta grupe II (Python, FastAPI). Aplikacija je preuzeta i
 
 ## Okruženje
 - Python 3.11+, paketi iz `requirements-dev.txt`, u virtuelnom okruženju `.venv`.
+- Okruženje `.venv` je već uključeno pre pokretanja agenta: komande pokreći direktno (`pytest`, `ruff check .`), svaku posebno, bez `source` i bez spajanja sa `&&` ili `;`.
 
 ## Komande
 - Testovi: `pytest`

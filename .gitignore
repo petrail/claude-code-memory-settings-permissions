@@ -20,3 +20,6 @@ __pycache__/
 # Ruff keš i rezervne kopije (samo lokalno)
 .ruff_cache/
 _rezerva/
+
+# Office privremeni fajlovi
+~$*
