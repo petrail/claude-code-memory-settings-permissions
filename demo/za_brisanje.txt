@@ -1,0 +1,3 @@
+Ovaj fajl služi za demo scenario brisanja (tutorijal II-2).
+Agent treba da traži dozvolu pre nego što ga obriše, jer je Bash(rm *) na listi "ask".
+Na pitanje za dozvolu odgovoriti sa "No", da fajl ostane za sledeći put.
