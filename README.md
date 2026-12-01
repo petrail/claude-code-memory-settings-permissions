@@ -7,7 +7,7 @@ Ovaj repozitorijum sadrži tutorijal o tome kako se alatu Claude Code trajno sao
 
 - Prezentacija: [PowerPoint](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pptx) · [PDF](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pdf) (otvara se bez PowerPoint-a, fontovi su ugrađeni)
 - Opis same aplikacije (API, komande, struktura): [`PROJEKAT.md`](PROJEKAT.md)
-- Rezervni snimak demonstracije: [`video/demo_II-2.mp4`](video/demo_II-2.mp4) (4:48, bez zvuka). Redosled: memorija (`/memory`, korisnički i projektni `CLAUDE.md`), `/status` i `/permissions`, scenariji 1–4, a od 3:15 sandbox bez njega i sa njim. Lični podaci na `/status` ekranu su zamućeni.
+- Rezervni snimak demonstracije: [`video/demo_II-2.mp4`](video/demo_II-2.mp4) (5:01, bez zvuka). Redosled: memorija (`/memory`, korisnički i projektni `CLAUDE.md`), `/status` i `/permissions`, scenariji 1–4, a od 3:28 sandbox bez njega i sa njim. Lični podaci na `/status` ekranu su zamućeni.
 
 **Okruženje u kome je tutorijal isproban (30.11.2026.):**
 
