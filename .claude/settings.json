@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(pytest *)",
+      "Bash(python -m pytest *)",
+      "Bash(ruff check *)",
+      "PowerShell(pytest *)",
+      "PowerShell(python -m pytest *)",
+      "PowerShell(ruff check *)"
+    ],
+    "ask": [
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "WebFetch",
+      "Bash(rm *)",
+      "PowerShell(Invoke-WebRequest *)",
+      "PowerShell(Remove-Item *)"
+    ],
+    "deny": [
+      "Read(./.env)"
+    ]
+  }
+}
