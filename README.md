@@ -190,7 +190,7 @@ Sandbox to rešava na nivou operativnog sistema:
 | Mreža | samo domeni sa liste dozvoljenih, koja je na početku prazna |
 
 - Uključuje se komandom `/sandbox` ili ključem `sandbox.enabled` u podešavanjima. **Podrazumevano je isključen.**
-- Radi na macOS-u, Linuxu i WSL2. Na Windowsu bez WSL2 komande se izvršavaju bez sandboksa.
+- Radi na macOS-u, Linuxu i WSL2. Na Windowsu bez WSL2 komande se izvršavaju bez sandboxa.
 - Pokriva samo komande iz terminala. Ugrađeni alati (`Read`, `Edit`, `WebFetch`…) i dalje se kontrolišu pravilima dozvola.
 
 ## 4. Poređenje sa drugim alatima
@@ -229,7 +229,7 @@ claude-code-memory-settings-permissions/
 ├── pytest.ini                # podešavanje pytest-a (iz teme II-1)
 ├── pyproject.toml            # podešavanje ruff-a
 ├── demo/
-│   ├── mreza_test.py         # skripta za demo sandboksa
+│   ├── mreza_test.py         # skripta za demo sandboxa
 │   └── za_brisanje.txt       # fajl za scenario brisanja
 ├── PROJEKAT.md               # opis same aplikacije
 ├── prezentacija/             # prezentacija (.pptx i .pdf)
@@ -353,7 +353,7 @@ Zašto ovako:
 - **allow**: testovi i provera koda samo čitaju i proveravaju, pa su bezopasni. `python -m pytest` je dodat jer ga agent često koristi umesto samog `pytest`, a to je druga komanda.
 - **ask**: `curl`, `wget` i `WebFetch` mogu da pošalju podatke napolje; `rm` briše fajlove.
 - **deny**: `.env` sadrži tajne.
-- **sandbox.allowUnsandboxedCommands: false**: ne uključuje sandbox (to radi `/sandbox`), nego zabranjuje „izlaz“ iz njega. Bez ovoga Claude Code, kada komanda ne uspe u sandboksu, sme da ponudi da je ponovi van sandboksa (*Allow unsandboxed fallback*), uz pitanje koje izgleda kao svako drugo. Sa `false` važi *Strict sandbox mode*: svaka komanda ide samo kroz sandbox.
+- **sandbox.allowUnsandboxedCommands: false**: ne uključuje sandbox (to radi `/sandbox`), nego zabranjuje „izlaz“ iz njega. Bez ovoga Claude Code, kada komanda ne uspe u sandboxu, sme da ponudi da je ponovi van sandboxa (*Allow unsandboxed fallback*), uz pitanje koje izgleda kao svako drugo. Sa `false` važi *Strict sandbox mode*: svaka komanda ide samo kroz sandbox.
 - **PowerShell pravila**: na Windowsu agent može da koristi PowerShell umesto Bash-a, pa su ista pravila napisana i za njega. Prema dokumentaciji, pravilo za cmdlet pokriva i njegove skraćenice (npr. `rm` i `del` za `Remove-Item`). Na macOS-u i Linuxu ova pravila se jednostavno ne koriste.
 
 ### 5.5 Demo korak po korak
@@ -397,7 +397,7 @@ Dobijeno (nova sesija): na pitanje postavljeno na engleskom agent je odgovorio *
 1. `/status`: u redu *Setting sources* vidi se da je učitan projektni fajl `.claude/settings.json`.
 2. `/permissions`: prikazuju se pravila iz liste allow, ask i deny, i fajl iz kog dolazi svako pravilo.
 
-Dobijeno: *Setting sources* glasi „User settings, Shared project settings, Project local settings“, dakle učitana su sva tri nivoa (korisnički, projektni i lokalni sa uključenim sandboksom). U kartici **Allow** su naša tri pravila (`Bash(pytest *)`, `Bash(python -m pytest *)`, `Bash(ruff check *)`), a ispod njih i 27 pravila iz korisničkih podešavanja (alati koje je korisnik ranije odobrio). To pokazuje da se liste sa različitih nivoa **spajaju**, a ne zamenjuju. Kartice **Ask** i **Deny** sadrže tačno ono što piše u `.claude/settings.json`.
+Dobijeno: *Setting sources* glasi „User settings, Shared project settings, Project local settings“, dakle učitana su sva tri nivoa (korisnički, projektni i lokalni sa uključenim sandboxom). U kartici **Allow** su naša tri pravila (`Bash(pytest *)`, `Bash(python -m pytest *)`, `Bash(ruff check *)`), a ispod njih i 27 pravila iz korisničkih podešavanja (alati koje je korisnik ranije odobrio). To pokazuje da se liste sa različitih nivoa **spajaju**, a ne zamenjuju. Kartice **Ask** i **Deny** sadrže tačno ono što piše u `.claude/settings.json`.
 
 ![/status: izvori podešavanja](slike/03_status_izvori_podesavanja.png)
 
@@ -439,24 +439,24 @@ Posle izmene `CLAUDE.md` (okruženje uključeno pre `claude`), isti zahtev prola
 Ovaj korak pokazuje ograničenje pravila i kako ga sandbox rešava.
 
 1. Reći agentu: „Pokreni skriptu demo/mreza_test.py.“ Komanda nije ni na jednoj listi, pa agent pita. Odobriti sa **Yes**. Skripta ispisuje `USPEH`: pristupila je internetu, iako je `curl` na listi ask. Pravila gledaju tekst komande, a u njemu ne piše `curl`.
-2. Ukucati `/sandbox` i izabrati **„Sandbox commands, with regular permissions“** (sandbox, ali pitanja ostaju kao i do sada). Druga opcija, „with auto-allow“, komande u sandboksu pokreće bez pitanja.
+2. Ukucati `/sandbox` i izabrati **„Sandbox commands, with regular permissions“** (sandbox, ali pitanja ostaju kao i do sada). Druga opcija, „with auto-allow“, komande u sandboxu pokreće bez pitanja.
 3. Ponovo reći: „Pokreni skriptu demo/mreza_test.py.“ Sada operativni sistem kontroliše mrežu: lista dozvoljenih domena je prazna, pa je pristup blokiran ili Claude Code traži dozvolu za taj domen.
 
 **Šta se desilo pri prvom pokušaju (30.11.2026., greškom u režimu `auto`):**
 
-- Bez sandboksa: agent je skriptu pokrenuo bez pitanja, a skripta je ispisala `USPEH: skripta je pristupila adresi https://example.com (status 200)`.
-- Sa uključenim sandboksom: skripta je ponovo ispisala `USPEH`.
+- Bez sandboxa: agent je skriptu pokrenuo bez pitanja, a skripta je ispisala `USPEH: skripta je pristupila adresi https://example.com (status 200)`.
+- Sa uključenim sandboxom: skripta je ponovo ispisala `USPEH`.
 
-Objašnjenje iz dokumentacije: kada sandboksirana komanda pokuša da se poveže na domen koji nije na listi dozvoljenih, odluka zavisi od režima. U ručnom režimu korisnik dobija pitanje; u režimu `auto` veza se odbija, osim ako agent uz komandu navede domen i klasifikator to odobri, i tada se domen otvara samo za tu komandu. Agent je naveo `example.com`, klasifikator je to procenio kao bezbedno i veza je prošla. U lokalnim podešavanjima nije bilo sačuvane dozvole za taj domen.
+Objašnjenje iz dokumentacije: kada sandboxirana komanda pokuša da se poveže na domen koji nije na listi dozvoljenih, odluka zavisi od režima. U ručnom režimu korisnik dobija pitanje; u režimu `auto` veza se odbija, osim ako agent uz komandu navede domen i klasifikator to odobri, i tada se domen otvara samo za tu komandu. Agent je naveo `example.com`, klasifikator je to procenio kao bezbedno i veza je prošla. U lokalnim podešavanjima nije bilo sačuvane dozvole za taj domen.
 
 **Ponovljeno u ručnom režimu (1.12.2026.):**
 
-- Bez sandboksa: agent je pitao za dozvolu (komanda nije na listi, a i počinje sa `source`). Posle odobrenja skripta je pristupila `https://example.com` i dobila status 200, iako je `curl` na listi ask. Agent je i sam objasnio da je sandbox u tom trenutku bio isključen.
-- Sa uključenim sandboksom (*Sandbox commands, with regular permissions*): agent je pokrenuo `python3 demo/mreza_test.py` (pitao je, jer komanda nije na listi). Skripta je ispisala `BLOKIRANO: skripta nije mogla da pristupi adresi https://example.com`, razlog `timed out`. U isto vreme Claude Code je otvorio pitanje **„Network request outside of sandbox · Host: example.com · Do you want to allow this connection?“**, na koje je odgovoreno sa **No**. Skripta ima ograničenje od 5 sekundi, pa je istekla pre nego što je korisnik odgovorio.
+- Bez sandboxa: agent je pitao za dozvolu (komanda nije na listi, a i počinje sa `source`). Posle odobrenja skripta je pristupila `https://example.com` i dobila status 200, iako je `curl` na listi ask. Agent je i sam objasnio da je sandbox u tom trenutku bio isključen.
+- Sa uključenim sandboxom (*Sandbox commands, with regular permissions*): agent je pokrenuo `python3 demo/mreza_test.py` (pitao je, jer komanda nije na listi). Skripta je ispisala `BLOKIRANO: skripta nije mogla da pristupi adresi https://example.com`, razlog `timed out`. U isto vreme Claude Code je otvorio pitanje **„Network request outside of sandbox · Host: example.com · Do you want to allow this connection?“**, na koje je odgovoreno sa **No**. Skripta ima ograničenje od 5 sekundi, pa je istekla pre nego što je korisnik odgovorio.
 
 Zaključak: ista komanda, isti tekst, a drugačiji ishod. Pravila nisu videla mrežni pristup jer u komandi ne piše `curl`, dok ga je sandbox zaustavio na nivou operativnog sistema i prepustio odluku korisniku. U ručnom režimu sandbox se ponaša kao čvrst zid, za razliku od režima `auto` (prvi pokušaj gore).
 
-| Meni `/sandbox` | Bez sandboksa: `USPEH` |
+| Meni `/sandbox` | Bez sandboxa: `USPEH` |
 |---|---|
 | ![Sandbox meni](slike/12_sandbox_meni.png) | ![Sandbox isključen](slike/13_sandbox_iskljucen_uspeh.png) |
 
@@ -493,10 +493,10 @@ Besplatna varijanta: Claude Code preko `ollama launch claude` sa besplatnim Olla
 3. **Pravilo mora da odgovara tačnom obliku komande.** `python -m pytest` nije isto što i `pytest`; na Windowsu su potrebna posebna PowerShell pravila.
 4. **Sandbox je podrazumevano isključen** i ne radi na Windowsu bez WSL2. Takođe pokriva samo komande iz terminala, ne i ugrađene alate.
 5. **Allow pravila iz projektnog fajla** važe tek kada korisnik ukaže poverenje folderu (workspace trust), dok `deny` i `ask` važe odmah.
-6. **U režimu `auto` sandbox nije čvrst zid za mrežu.** O domenima van liste odlučuje klasifikator (AI model), a ne korisnik. U demou je skripta u režimu `auto` stigla do interneta i sa uključenim sandboksom.
+6. **U režimu `auto` sandbox nije čvrst zid za mrežu.** O domenima van liste odlučuje klasifikator (AI model), a ne korisnik. U demou je skripta u režimu `auto` stigla do interneta i sa uključenim sandboxom.
 7. **Podrazumevani režim se promenio.** Od v2.1.283 sesija počinje u režimu `auto`, pa se bez podešavanja `defaultMode` ne vidi razlika koju prave `allow` pravila. Starija uputstva i tutorijali koji pretpostavljaju ručni režim više ne opisuju početno ponašanje.
 8. **Agent sam spaja komande.** Kada je uputstvo nejasno, agent piše komande tipa `source .venv/bin/activate && pytest; ruff check .`. Svaki deo mora da bude dozvoljen, a `source` uvek traži potvrdu, pa `allow` pravila za testove „ne rade“. Rešava se jasnim uputstvom u `CLAUDE.md`, što pokazuje da memorija i dozvole moraju da budu usklađene.
-9. **Sandbox mrežu ne „zabranjuje“, nego pita, a podrazumevani odgovor je Yes.** Pri snimanju videa skripta je sa uključenim sandboksom ispisala `USPEH`. Razlog: stiglo je pitanje *Network request outside of sandbox · Host: example.com*, na kom je kursor već na **1. Yes**, i ono je odobreno sa Enter (odmah posle pitanja za samu komandu, koje se takođe odobrava sa Yes). Odobrenje važi do kraja sesije. U demou na to pitanje treba odgovoriti sa **3. No** (ili `Esc`). Pored toga, Claude Code podrazumevano dozvoljava i ponavljanje neuspele komande van sandboksa; to se isključuje sa `"sandbox": { "allowUnsandboxedCommands": false }`.
+9. **Sandbox mrežu ne „zabranjuje“, nego pita, a podrazumevani odgovor je Yes.** Pri snimanju videa skripta je sa uključenim sandboxom ispisala `USPEH`. Razlog: stiglo je pitanje *Network request outside of sandbox · Host: example.com*, na kom je kursor već na **1. Yes**, i ono je odobreno sa Enter (odmah posle pitanja za samu komandu, koje se takođe odobrava sa Yes). Odobrenje važi do kraja sesije. U demou na to pitanje treba odgovoriti sa **3. No** (ili `Esc`). Pored toga, Claude Code podrazumevano dozvoljava i ponavljanje neuspele komande van sandboxa; to se isključuje sa `"sandbox": { "allowUnsandboxedCommands": false }`.
 10. **Lista allow brzo raste.** Svako „Yes, don't ask again“ dodaje pravilo u korisnička ili lokalna podešavanja. U demou je korisnička lista već imala 27 pravila, pa je dobro povremeno proveriti `/permissions`.
 
 ## 8. Česti problemi i rešenja
@@ -510,7 +510,7 @@ Besplatna varijanta: Claude Code preko `ollama launch claude` sa besplatnim Olla
 | `.venv\Scripts\activate` ne radi na Mac-u | to je komanda za Windows | na macOS-u: `source .venv/bin/activate` |
 | Claude Code se odmah ugasi posle pitanja o poverenju | izabrano „No, exit“ (prva, podrazumevana opcija) | ponovo `claude`, strelicom izabrati „Yes, I trust this folder“ |
 | Agent ništa ne pita, ni za komande van liste `allow` | sesija je u režimu `auto` | `Shift+Tab` do `⏸ manual mode on`, ili `defaultMode` u podešavanjima |
-| Skripta stiže do interneta i sa uključenim sandboksom | režim `auto`: klasifikator je odobrio domen | ponoviti u ručnom režimu (odeljak 5.5, korak 4) |
+| Skripta stiže do interneta i sa uključenim sandboxom | režim `auto`: klasifikator je odobrio domen | ponoviti u ručnom režimu (odeljak 5.5, korak 4) |
 | `WARNING: You are using pip version 21.2.4` | stara verzija `pip`-a na macOS-u | ne utiče na projekat; po želji `pip install --upgrade pip` |
 
 ## 9. Upotreba AI-ja
