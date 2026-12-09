@@ -238,7 +238,7 @@ claude-code-memory-settings-permissions/
 └── .env                      # lažna tajna za demo (pravi se lokalno, NE ide u git)
 ```
 
-U git **ne idu** (navedeno u `.gitignore`): `.venv/` (instalirani paketi), `.env` (tajne), `.claude/settings.local.json` (lična podešavanja), `_rezerva/` (lokalne rezervne kopije), keš fajlovi (`.pytest_cache/`, `.ruff_cache/`, `__pycache__/`) i macOS fajl `.DS_Store`.
+U git **ne idu** (navedeno u `.gitignore`): `.venv/` (instalirani paketi), `.env` (tajne), `.claude/settings.local.json` (lična podešavanja), keš fajlovi (`.pytest_cache/`, `.ruff_cache/`, `__pycache__/`) i macOS fajl `.DS_Store`.
 
 ### 5.2 Pokretanje
 
