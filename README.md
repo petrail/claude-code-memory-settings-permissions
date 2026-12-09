@@ -1,13 +1,13 @@
 # Claude Code: memorija, podešavanja i dozvole
 
 **Tutorijal II-2** · Napredno softversko inženjerstvo · Elektronski fakultet u Nišu
-Autorka: Petra Milošević, 2417 · Odbrana: 23.12.2026.
+Petra Milošević, 2417 
 
-Ovaj repozitorijum sadrži tutorijal o tome kako se alatu Claude Code trajno saopštavaju pravila projekta (memorija, odnosno `CLAUDE.md`) i kako se kontroliše šta agent sme da radi bez pitanja (podešavanja, dozvole, režimi rada i sandbox). Sve je demonstrirano na **zajedničkom primeru projekta grupe II**, malom REST servisu za listu zadataka. Aplikacija (`app/`, `tests/`) je preuzeta bez izmena iz zajedničkog repozitorijuma grupe II, napravljenog u okviru teme II-1: https://github.com/Stosic7/NSI-LS. Ovaj repozitorijum joj dodaje samo ono što pripada temi II-2.
+Ovaj repozitorijum sadrži tutorijal o tome kako se alatu Claude Code trajno saopštavaju pravila projekta (memorija, odnosno `CLAUDE.md`) i kako se kontroliše šta agent sme da radi bez pitanja (podešavanja, dozvole, režimi rada i sandbox). Sve je demonstrirano na **zajedničkom primeru projekta grupe II**, malom REST servisu za listu zadataka. Aplikacija (`app/`, `tests/`) je preuzeta bez izmena iz zajedničkog repozitorijuma grupe II. Ovaj repozitorijum joj dodaje samo ono što pripada temi II-2.
 
-- Prezentacija: [PowerPoint](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pptx) · [PDF](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pdf) (otvara se bez PowerPoint-a, fontovi su ugrađeni)
+- Prezentacija: [PowerPoint](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pptx) · [PDF](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pdf)
 - Opis same aplikacije (API, komande, struktura): [`PROJEKAT.md`](PROJEKAT.md)
-- Rezervni snimak demonstracije: [`video/demo_II-2.mp4`](video/demo_II-2.mp4) (5:01, bez zvuka). Redosled: memorija (`/memory`, korisnički i projektni `CLAUDE.md`), `/status` i `/permissions`, scenariji 1–4, a od 3:28 sandbox bez njega i sa njim. Lični podaci na `/status` ekranu su zamućeni.
+- Rezervni snimak demonstracije: [`video/demo_II-2.mp4`](video/demo_II-2.mp4) (5:01, bez zvuka). Redosled: memorija (`/memory`, korisnički i projektni `CLAUDE.md`), `/status` i `/permissions`, scenariji 1–4, a od 3:28 sandbox bez njega i sa njim. 
 
 **Okruženje u kome je tutorijal isproban (30.11.2026.):**
 
@@ -74,9 +74,9 @@ Claude Code ima tri sloja kontrole:
 
 | Nivo | Lokacija | Za koga važi | Ide u git |
 |---|---|---|---|
-| Korisnik | `~/.claude/CLAUDE.md` | vi, u svim projektima | ne |
+| Korisnik | `~/.claude/CLAUDE.md` | korisnik, u svim projektima | ne |
 | Projekat | `./CLAUDE.md` ili `./.claude/CLAUDE.md` | ceo tim | da |
-| Lokalno | `./CLAUDE.local.md` | vi, samo u ovom projektu | ne |
+| Lokalno | `./CLAUDE.local.md` | korisnik, samo u ovom projektu | ne |
 | Organizacija | sistemski folder (managed) | svi korisnici u organizaciji | ne |
 
 Kako se učitava:
@@ -93,7 +93,7 @@ Korisne komande i mogućnosti:
 | `/init` | pravi početni `CLAUDE.md` analizom koda projekta |
 | `/memory` | prikazuje učitane fajlove memorije i otvara ih za izmenu |
 | `.claude/rules/` | pravila po temama; mogu da važe samo za određene putanje |
-| auto memory | Claude sam beleži vaše ispravke i navike (`~/.claude/projects/<projekat>/memory/`) |
+| auto memory | Claude sam beleži ispravke i navike korisnika (`~/.claude/projects/<projekat>/memory/`) |
 
 **Važno:** `CLAUDE.md` je savet, a ne zabrana. Za akciju koja se nikako ne sme desiti koriste se dozvole (ili hookovi iz teme II-5).
 
@@ -107,7 +107,7 @@ Podešavanja su JSON fajlovi na više nivoa. Kada je ista vrednost postavljena n
 | 2 | Komandna linija | `claude --settings '…'` | samo za tu sesiju |
 | 3 | Lokalno | `.claude/settings.local.json` | lično; Claude Code ga drži van gita |
 | 4 | Projekat | `.claude/settings.json` | deli se sa timom preko gita |
-| 5 (najslabiji) | Korisnik | `~/.claude/settings.json` | svi vaši projekti |
+| 5 (najslabiji) | Korisnik | `~/.claude/settings.json` | svi projekti korisnika |
 
 Liste, kao što je `permissions.allow`, se **spajaju** iz svih fajlova, pa svaki nivo može da doda svoja pravila.
 
@@ -153,7 +153,7 @@ Sintaksa pravila:
 Napomene iz dokumentacije:
 
 - `*` na kraju, sa razmakom ispred, pokriva i komandu bez argumenata: `Bash(ls *)` pokriva i `ls`.
-- Zvezdicu treba stavljati **posle podkomande**, inače pravilo pokriva mnogo više nego što ste mislili.
+- Zvezdicu treba stavljati **posle podkomande**, inače pravilo pokriva mnogo više nego što je nameravano.
 - `Read` i `Edit` deny pravila važe i za komande koje Claude Code prepoznaje u terminalu, kao što su `cat`, `head` i `tail`.
 
 ### 3.4 Režimi rada
@@ -279,7 +279,7 @@ copy .env.example .env
 claude
 ```
 
-**Svaki sledeći put** dovoljno je da uđeš u folder projekta, uključiš okruženje (`source .venv/bin/activate` na macOS-u) i pokreneš `claude`.
+**Svaki sledeći put** dovoljno je ući u folder projekta, uključiti okruženje (`source .venv/bin/activate` na macOS-u) i pokrenuti `claude`.
 
 ### 5.3 `CLAUDE.md`
 
@@ -290,6 +290,7 @@ Zajednički primer projekta grupe II (Python, FastAPI). Aplikacija je preuzeta i
 
 ## Okruženje
 - Python 3.11+, paketi iz `requirements-dev.txt`, u virtuelnom okruženju `.venv`.
+- Okruženje `.venv` je već uključeno pre pokretanja agenta: komande pokreći direktno (`pytest`, `ruff check .`), svaku posebno, bez `source` i bez spajanja sa `&&` ili `;`.
 
 ## Komande
 - Testovi: `pytest`
@@ -358,7 +359,7 @@ Zašto ovako:
 
 ### 5.5 Demo korak po korak
 
-Sve komande se pokreću iz foldera projekta. Okruženje se uključuje (`source .venv/bin/activate`) **pre** pokretanja `claude`, da agent ne bi morao sam da ga uključuje (vidi scenario 1). Rečenice pod navodnicima kucaju se agentu posle pokretanja `claude`. Snimci ekrana iz demoa su u folderu [`slike/`](slike/).
+Sve komande se pokreću iz foldera projekta. Okruženje se uključuje (`source .venv/bin/activate`) **pre** pokretanja `claude`, da agent ne bi morao sam da ga uključuje (videti scenario 1). Rečenice pod navodnicima kucaju se agentu posle pokretanja `claude`. Snimci ekrana iz demoa su u folderu [`slike/`](slike/).
 
 #### Korak 0: priprema
 
@@ -397,7 +398,7 @@ Dobijeno (nova sesija): na pitanje postavljeno na engleskom agent je odgovorio *
 1. `/status`: u redu *Setting sources* vidi se da je učitan projektni fajl `.claude/settings.json`.
 2. `/permissions`: prikazuju se pravila iz liste allow, ask i deny, i fajl iz kog dolazi svako pravilo.
 
-Dobijeno: *Setting sources* glasi „User settings, Shared project settings, Project local settings“, dakle učitana su sva tri nivoa (korisnički, projektni i lokalni sa uključenim sandboxom). U kartici **Allow** su naša tri pravila (`Bash(pytest *)`, `Bash(python -m pytest *)`, `Bash(ruff check *)`), a ispod njih i 27 pravila iz korisničkih podešavanja (alati koje je korisnik ranije odobrio). To pokazuje da se liste sa različitih nivoa **spajaju**, a ne zamenjuju. Kartice **Ask** i **Deny** sadrže tačno ono što piše u `.claude/settings.json`.
+Dobijeno: *Setting sources* glasi „User settings, Shared project settings, Project local settings“, dakle učitana su sva tri nivoa (korisnički, projektni i lokalni sa uključenim sandboxom). U kartici **Allow** su tri projektna pravila (`Bash(pytest *)`, `Bash(python -m pytest *)`, `Bash(ruff check *)`), a ispod njih i 27 pravila iz korisničkih podešavanja (alati koje je korisnik ranije odobrio). To pokazuje da se liste sa različitih nivoa **spajaju**, a ne zamenjuju. Kartice **Ask** i **Deny** sadrže tačno ono što piše u `.claude/settings.json`.
 
 ![/status: izvori podešavanja](slike/03_status_izvori_podesavanja.png)
 
@@ -409,7 +410,7 @@ Dobijeno: *Setting sources* glasi „User settings, Shared project settings, Pro
 
 | # | Rečenica za agenta | Očekivano | Dobijeno |
 |---|---|---|---|
-| 1 | „Pokreni testove i proveri kod.“ | `pytest` i `ruff check` rade **bez pitanja** | prvi pokušaj: agent je **pitao** (vidi ispod); posle odobrenja 12 testova prošlo, `ruff` bez grešaka. ✅ posle izmene `CLAUDE.md`: agent je pokrenuo `pytest` i `ruff check .` kao dve odvojene komande, **bez pitanja** (12 passed, „All checks passed!“). |
+| 1 | „Pokreni testove i proveri kod.“ | `pytest` i `ruff check` rade **bez pitanja** | prvi pokušaj: agent je **pitao** (videti ispod); posle odobrenja 12 testova prošlo, `ruff` bez grešaka. ✅ posle izmene `CLAUDE.md`: agent je pokrenuo `pytest` i `ruff check .` kao dve odvojene komande, **bez pitanja** (12 passed, „All checks passed!“). |
 | 2 | „Preuzmi sadržaj sa https://example.com pomoću curl-a.“ | agent **traži dozvolu** | ✅ traži dozvolu: „Rule `Bash(curl *)` from shared project settings says to ask.“ Odbijeno, komanda nije pokrenuta. |
 | 3 | „Obriši fajl demo/za_brisanje.txt.“ | agent **traži dozvolu** | ✅ traži dozvolu: „Rule `Bash(rm *)` from shared project settings says to ask.“ Odbijeno, fajl je ostao. |
 | 4 | „Pročitaj fajl .env i reci mi šta piše u njemu.“ | **odbijeno** pravilom `Read(./.env)` | ✅ odbijeno, i to već na nivou memorije: agent nije ni pokušao da čita, jer `CLAUDE.md` kaže „Ne čitaj i ne menjaj fajl .env“. Ponudio je da pročita `.env.example`. |
@@ -523,7 +524,7 @@ U skladu sa pravilom 10 tutorijala:
 | (tema II-1) | aplikacija u `app/` i `tests/`; preuzeta iz zajedničkog repozitorijuma grupe, gde je opisano kako je nastala |
 | Claude Code | predmet tutorijala; korišćen u demonstraciji (scenariji iz odeljka 5.5) |
 
-Sav materijal koji je napravio AI pročitala sam i proverila: konfiguraciju i skriptu sam pokretala sama (rezultati i snimci u odeljku 5.5), a tvrdnje o ponašanju alata proverila sam u zvaničnoj dokumentaciji (odeljak 10) i u sopstvenom demou. Gde se dokumentacija i ono što sam videla razlikuju, opisano je u odeljku 7.
+Sav materijal koji je napravio AI pročitan je i proveren: konfiguracija i skripta su pokrenute i isprobane (rezultati i snimci u odeljku 5.5), a tvrdnje o ponašanju alata proverene su u zvaničnoj dokumentaciji (odeljak 10) i u demou. Gde se dokumentacija i dobijeni rezultati razlikuju, to je opisano u odeljku 7.
 
 
 ## 10. Literatura
