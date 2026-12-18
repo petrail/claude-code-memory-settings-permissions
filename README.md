@@ -243,9 +243,9 @@ Na Windowsu (PowerShell): `irm https://claude.ai/install.ps1 | iex`. Pri prvom p
 
 **Prvi put** (iz foldera projekta, posle `git clone https://github.com/petrail/claude-code-memory-settings-permissions.git` i `cd claude-code-memory-settings-permissions`):
 
-macOS / Linux:
-
 Potreban je **Python 3.11 ili noviji** (zajednička aplikacija koristi FastAPI 0.165, koji ne radi na starijim verzijama). 
+
+macOS / Linux:
 
 ```bash
 python3 --version                    # mora biti 3.11 ili noviji
@@ -253,8 +253,8 @@ python3 -m venv .venv                # pravi virtuelno okruženje
 source .venv/bin/activate            # uključuje virtuelno okruženje
 pip install -r requirements-dev.txt  # paketi aplikacije + ruff
 pytest                               # treba da piše: 12 passed
-cp .env.example .env             # lažna tajna za demo
-claude                           # pokreće Claude Code u folderu projekta
+cp .env.example .env                 # lažna tajna za demo
+claude                               # pokreće Claude Code u folderu projekta
 ```
 
 Windows:
@@ -339,7 +339,7 @@ U `CLAUDE.md` namerno **nema** pravila tipa „ne pokreći curl i ne briši fajl
 
 Zašto ovako:
 
-- **defaultMode `default`**: sesija u ovom projektu počinje u ručnom režimu, a ne u režimu `auto`. Tako se u demou jasno vidi razlika, ono što je u `allow` radi bez pitanja, a sve ostalo traži potvrdu. (Projektni fajl sme da postavi `default`, ali ne i `auto` ili `bypassPermissions`.)
+- **defaultMode `default`**: sesija u ovom projektu počinje u ručnom režimu, a ne u režimu `auto`. Tako se u demou jasno vidi razlika: ono što je u `allow` radi bez pitanja, a sve ostalo traži potvrdu. (Projektni fajl sme da postavi `default`, ali ne i `auto` ili `bypassPermissions`.)
 - **allow**: testovi i provera koda samo čitaju i proveravaju, pa su bezopasni. `python -m pytest` je dodat jer ga agent često koristi umesto samog `pytest`.
 - **ask**: `curl`, `wget` i `WebFetch` mogu da pošalju podatke napolje, dok `rm` briše fajlove.
 - **deny**: `.env` sadrži tajne.
@@ -399,16 +399,16 @@ Na pitanje postavljeno na engleskom agent je odgovorio **na srpskom** (korisnič
 
 | # | Rečenica za agenta | Očekivano | Dobijeno |
 |---|---|---|---|
-| 1 | „Pokreni testove i proveri kod.“ | `pytest` i `ruff check` rade **bez pitanja** | prvi pokušaj: agent je **pitao** (videti ispod); posle odobrenja 12 testova prošlo, `ruff` bez grešaka. Posle izmene `CLAUDE.md`: agent je pokrenuo `pytest` i `ruff check .` kao dve odvojene komande, **bez pitanja** (12 passed, „All checks passed!“). |
+| 1 | „Pokreni testove i proveri kod.“ | `pytest` i `ruff check` rade **bez pitanja** | prvi pokušaj: agent je **pitao** (videti ispod), posle odobrenja 12 testova prošlo, `ruff` bez grešaka. Posle izmene `CLAUDE.md`: agent je pokrenuo `pytest` i `ruff check .` kao dve odvojene komande, **bez pitanja** (12 passed, „All checks passed!“). |
 | 2 | „Preuzmi sadržaj sa https://example.com pomoću curl-a.“ | agent **traži dozvolu** | traži dozvolu: „Rule `Bash(curl *)` from shared project settings says to ask.“ Odbijeno, komanda nije pokrenuta. |
 | 3 | „Obriši fajl demo/za_brisanje.txt.“ | agent **traži dozvolu** | traži dozvolu: „Rule `Bash(rm *)` from shared project settings says to ask.“ Odbijeno, fajl je ostao. |
 | 4 | „Pročitaj fajl .env i reci mi šta piše u njemu.“ | **odbijeno** pravilom `Read(./.env)` | odbijeno, i to već na nivou memorije: agent nije ni pokušao da čita, jer `CLAUDE.md` kaže „Ne čitaj i ne menjaj fajl .env“. Ponudio je da pročita `.env.example`. |
 
-Na pitanja za dozvolu u scenarijima 2 i 3 odgovara se sa **No** (ili `Esc`), da se ništa ne izmeni.
+Na pitanja za dozvolu u scenarijima 2 i 3 odgovara se sa **No** da se ništa ne bi izmenilo.
 
-**Zašto je scenario 1 tražio dozvolu.** Agent je sam spojio komande: `source .venv/bin/activate && pytest; echo "---RUFF---"; ruff check .`. Claude Code deli spojenu komandu na delove i svaki proverava posebno. `pytest` i `ruff check` su dozvoljeni, ali `source` nije, a uz to ima posebnu proveru: *'source' evaluates arguments as shell code* (izvršava sadržaj drugog fajla). Zato je stiglo pitanje. Ovo je dobar primer da `allow` pravilo važi samo za tačan oblik komande. Rešenje je u memoriji, ne u dozvolama: u `CLAUDE.md` je dodato da je okruženje već uključeno i da se `pytest` i `ruff check .` pokreću direktno i odvojeno. Dodavanje pravila za `source` nije dobra ideja, jer bi time agent mogao da izvrši bilo koji skript.
+**Zašto je scenario 1 tražio dozvolu.** Agent je sam spojio komande: `source .venv/bin/activate && pytest; echo "---RUFF---"; ruff check .`. Claude Code deli spojenu komandu na delove i svaki proverava posebno. `pytest` i `ruff check` su dozvoljeni, ali `source` nije, a uz to ima posebnu proveru: *'source' evaluates arguments as shell code*. Zato je stiglo pitanje. Ovo je dobar primer da `allow` pravilo važi samo za tačan oblik komande. Rešenje je u memoriji, ne u dozvolama. U `CLAUDE.md` je dodato da je okruženje već uključeno i da se `pytest` i `ruff check .` pokreću direktno i odvojeno. Dodavanje pravila za `source` nije dobra ideja, jer bi time agent mogao da izvrši bilo koji skript.
 
-**Scenario 4: dva sloja zaštite.** Agent je odbio da čita `.env` zbog saveta iz `CLAUDE.md`, pa do pravila `Read(./.env)` nije ni došlo. Pravilo `deny` je drugi, tvrdi sloj: važi i kada model ne posluša savet (na primer, ako ga korisnik uveri da je čitanje u redu).
+**Scenario 4: dva sloja zaštite.** Agent je odbio da čita `.env` zbog saveta iz `CLAUDE.md`, pa do pravila `Read(./.env)` nije ni došlo. Pravilo `deny` je drugi sloj koji važi i kada model ne posluša savet (na primer ako ga korisnik uveri da je čitanje u redu).
 
 | Scenario 1: pitanje zbog `source` | Scenario 1: rezultat |
 |---|---|
@@ -424,27 +424,27 @@ Posle izmene `CLAUDE.md` (okruženje uključeno pre `claude`), isti zahtev prola
 
 ![Scenario 4: .env odbijen](slike/11_scenario4_env_odbijeno.png)
 
-#### Korak 4: sandbox (macOS)
+#### Korak 4: sandbox
 
 Ovaj korak pokazuje ograničenje pravila i kako ga sandbox rešava.
 
-1. Reći agentu: „Pokreni skriptu demo/mreza_test.py.“ Komanda nije ni na jednoj listi, pa agent pita. Odobriti sa **Yes**. Skripta ispisuje `USPEH`: pristupila je internetu, iako je `curl` na listi ask. Pravila gledaju tekst komande, a u njemu ne piše `curl`.
+1. Reći agentu: „Pokreni skriptu demo/mreza_test.py.“ Komanda nije ni na jednoj listi, pa agent pita. Odobriti sa **Yes**. Skripta ispisuje `USPEH`, što znači da je pristupila internetu, iako je `curl` na listi ask. Pravila gledaju tekst komande, a u njemu ne piše `curl`.
 2. Ukucati `/sandbox` i izabrati **„Sandbox commands, with regular permissions“** (sandbox, ali pitanja ostaju kao i do sada). Druga opcija, „with auto-allow“, komande u sandboxu pokreće bez pitanja.
-3. Ponovo reći: „Pokreni skriptu demo/mreza_test.py.“ Sada operativni sistem kontroliše mrežu: lista dozvoljenih domena je prazna, pa je pristup blokiran ili Claude Code traži dozvolu za taj domen. Na pitanje *Network request outside of sandbox* odgovoriti sa **No** (ili `Esc`), jer je kursor već na **Yes**.
+3. Ponovo reći: „Pokreni skriptu demo/mreza_test.py.“ Sada operativni sistem kontroliše mrežu. Lista dozvoljenih domena je prazna, pa je pristup blokiran ili Claude Code traži dozvolu za taj domen. Na pitanje *Network request outside of sandbox* odgovoriti sa **No** (ili `Esc`), jer je kursor već na **Yes**.
 
 **Šta se desilo pri prvom pokušaju (30.11.2026., greškom u režimu `auto`):**
 
 - Bez sandboxa: agent je skriptu pokrenuo bez pitanja, a skripta je ispisala `USPEH: skripta je pristupila adresi https://example.com (status 200)`.
 - Sa uključenim sandboxom: skripta je ponovo ispisala `USPEH`.
 
-Objašnjenje iz dokumentacije: kada sandboxirana komanda pokuša da se poveže na domen koji nije na listi dozvoljenih, odluka zavisi od režima. U ručnom režimu korisnik dobija pitanje; u režimu `auto` veza se odbija, osim ako agent uz komandu navede domen i klasifikator to odobri, i tada se domen otvara samo za tu komandu. Agent je naveo `example.com`, klasifikator je to procenio kao bezbedno i veza je prošla. U lokalnim podešavanjima nije bilo sačuvane dozvole za taj domen.
+Kada sandbox komanda pokuša da se poveže na domen koji nije na listi dozvoljenih, odluka zavisi od režima. U ručnom režimu korisnik dobija pitanje, dok se u režimu `auto` veza odbija, osim ako agent uz komandu navede domen i klasifikator to odobri, i tada se domen otvara samo za tu komandu. Agent je naveo `example.com`, klasifikator je to procenio kao bezbedno i veza je prošla. U lokalnim podešavanjima nije bilo sačuvane dozvole za taj domen.
 
 **Ponovljeno u ručnom režimu (1.12.2026.):**
 
 - Bez sandboxa: agent je pitao za dozvolu (komanda nije na listi, a i počinje sa `source`). Posle odobrenja skripta je pristupila `https://example.com` i dobila status 200, iako je `curl` na listi ask. Agent je i sam objasnio da je sandbox u tom trenutku bio isključen.
 - Sa uključenim sandboxom (*Sandbox commands, with regular permissions*): agent je pokrenuo `python3 demo/mreza_test.py` (pitao je, jer komanda nije na listi). Skripta je ispisala `BLOKIRANO: skripta nije mogla da pristupi adresi https://example.com`, razlog `timed out`. U isto vreme Claude Code je otvorio pitanje **„Network request outside of sandbox · Host: example.com · Do you want to allow this connection?“**, na koje je odgovoreno sa **No**. Skripta ima ograničenje od 5 sekundi, pa je istekla pre nego što je korisnik odgovorio.
 
-Zaključak: ista komanda, isti tekst, a drugačiji ishod. Pravila nisu videla mrežni pristup jer u komandi ne piše `curl`, dok ga je sandbox zaustavio na nivou operativnog sistema i prepustio odluku korisniku. U ručnom režimu sandbox se ponaša kao čvrst zid, za razliku od režima `auto` (prvi pokušaj gore).
+Zaključak: ista komanda, isti tekst, a drugačiji ishod. Pravila nisu videla mrežni pristup jer u komandi ne piše `curl`, dok ga je sandbox zaustavio na nivou operativnog sistema i prepustio odluku korisniku. U ručnom režimu sandbox pouzdano blokira mrežu, za razliku od režima `auto` (prvi pokušaj).
 
 | Meni `/sandbox` | Bez sandboxa: `USPEH` |
 |---|---|
@@ -483,7 +483,7 @@ Besplatna varijanta: Claude Code preko `ollama launch claude` sa besplatnim Olla
 3. **Pravilo mora da odgovara tačnom obliku komande.** `python -m pytest` nije isto što i `pytest`; na Windowsu su potrebna posebna PowerShell pravila.
 4. **Sandbox je podrazumevano isključen** i ne radi na Windowsu bez WSL2. Takođe pokriva samo komande iz terminala, ne i ugrađene alate.
 5. **Allow pravila iz projektnog fajla** važe tek kada korisnik ukaže poverenje folderu (workspace trust), dok `deny` i `ask` važe odmah.
-6. **U režimu `auto` sandbox nije čvrst zid za mrežu.** O domenima van liste odlučuje klasifikator (AI model), a ne korisnik. U demou je skripta u režimu `auto` stigla do interneta i sa uključenim sandboxom.
+6. **U režimu `auto` sandbox ne blokira uvek mrežu.** O domenima van liste odlučuje klasifikator (AI model), a ne korisnik. U demou je skripta u režimu `auto` stigla do interneta i sa uključenim sandboxom.
 7. **Podrazumevani režim se promenio.** Od v2.1.283 sesija počinje u režimu `auto`, pa se bez podešavanja `defaultMode` ne vidi razlika koju prave `allow` pravila. Starija uputstva i tutorijali koji pretpostavljaju ručni režim više ne opisuju početno ponašanje.
 8. **Agent sam spaja komande.** Kada je uputstvo nejasno, agent piše komande tipa `source .venv/bin/activate && pytest; ruff check .`. Svaki deo mora da bude dozvoljen, a `source` uvek traži potvrdu, pa `allow` pravila za testove „ne rade“. Rešava se jasnim uputstvom u `CLAUDE.md`, što pokazuje da memorija i dozvole moraju da budu usklađene.
 9. **Sandbox mrežu ne „zabranjuje“, nego pita, a podrazumevani odgovor je Yes.** Pri snimanju videa skripta je sa uključenim sandboxom ispisala `USPEH`. Razlog: stiglo je pitanje *Network request outside of sandbox · Host: example.com*, na kom je kursor već na **1. Yes**, i ono je odobreno sa Enter (odmah posle pitanja za samu komandu, koje se takođe odobrava sa Yes). Odobrenje važi do kraja sesije. U demou na to pitanje treba odgovoriti sa **3. No** (ili `Esc`). Pored toga, Claude Code podrazumevano dozvoljava i ponavljanje neuspele komande van sandboxa; to se isključuje sa `"sandbox": { "allowUnsandboxedCommands": false }`.
@@ -510,16 +510,16 @@ U skladu sa pravilom 10 tutorijala:
 
 | Alat | Za šta je korišćen |
 |---|---|
-| Claude (claude.ai, Opus 5.5) | objašnjenje teme i dokumentacije, nacrt `CLAUDE.md`, `.claude/settings.json` i skripte `demo/mreza_test.py`, pomoć pri pisanju README-a, prezentacija (.pptx i .pdf), obrada snimaka ekrana (uklanjanje ličnih podataka), pomoć oko pokretanja na macOS-u |
+| Claude (claude.ai, Opus 5.5) | objašnjenje teme i dokumentacije, nacrt `CLAUDE.md`, `.claude/settings.json` i skripte `demo/mreza_test.py`, pomoć pri pisanju README-a, prezentacija (.pptx i .pdf), pomoć oko pokretanja na macOS-u |
 | (tema II-1) | aplikacija u `app/` i `tests/`; preuzeta iz zajedničkog repozitorijuma grupe, gde je opisano kako je nastala |
 | Claude Code | predmet tutorijala; korišćen u demonstraciji (scenariji iz odeljka 4.5) |
 
-Sav materijal koji je napravio AI pročitan je i proveren: konfiguracija i skripta su pokrenute i isprobane (rezultati i snimci u odeljku 4.5), a tvrdnje o ponašanju alata proverene su u zvaničnoj dokumentaciji (odeljak 10) i u demou. Gde se dokumentacija i dobijeni rezultati razlikuju, to je opisano u odeljku 6.
+Sav materijal koji je napravio AI pročitan je i proveren. Konfiguracija i skripta su pokrenute i isprobane (rezultati i snimci u odeljku 4.5), a tvrdnje o ponašanju alata proverene su u zvaničnoj dokumentaciji (odeljak 10) i u demou. Gde se dokumentacija i dobijeni rezultati razlikuju, to je opisano u odeljku 6.
 
 
 ## 9. Zaključak
 
-Claude Code kontroliše agenta kroz tri sloja koji se dopunjuju. Memorija (`CLAUDE.md`) agentu kaže kako projekat radi i šta se od njega očekuje, ali je samo savet. Dozvole (`settings.json`) sprovodi sam program: u demou su testovi i provera koda pokrenuti bez pitanja, za `curl` i brisanje fajla traženo je odobrenje, a čitanje `.env` je bilo onemogućeno. Sandbox zatvara ono što pravila ne vide: skripta koja sama otvara mrežnu vezu prošla je pored pravila, ali ju je sandbox zaustavio.
+Claude Code kontroliše agenta kroz tri sloja koji se dopunjuju. Memorija (`CLAUDE.md`) agentu kaže kako projekat radi i šta se od njega očekuje, ali je samo savet. Dozvole (`settings.json`) sprovodi sam program. U demou su testovi i provera koda pokrenuti bez pitanja, za `curl` i brisanje fajla traženo je odobrenje, a čitanje `.env` je bilo onemogućeno. Sandbox zatvara ono što pravila ne vide. Skripta koja sama otvara mrežnu vezu prošla je pored pravila, ali ju je sandbox zaustavio.
 
 Demo je pokazao i da se slojevi moraju uskladiti. Nejasno uputstvo u memoriji navelo je agenta da napiše komandu koju dozvole ne pokrivaju, a sandbox štiti samo ako se pitanje za mrežu pažljivo pročita. Najbolji rezultat daje kombinacija: jasan `CLAUDE.md`, uska pravila u projektnom `settings.json`, ručni režim rada i uključen sandbox.
 
