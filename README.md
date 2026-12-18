@@ -7,7 +7,7 @@ Ovaj repozitorijum sadrži tutorijal o tome kako se alatu Claude Code trajno sao
 
 - Prezentacija: [PowerPoint](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pptx) · [PDF](prezentacija/Claude_Code_memorija_podesavanja_dozvole.pdf)
 - Opis same aplikacije (API, komande, struktura): [`PROJEKAT.md`](PROJEKAT.md)
-- Rezervni snimak demonstracije: [`video/demo_II-2.mp4`](video/demo_II-2.mp4) 
+- Snimak demonstracije: [`video/demo_II-2.mp4`](video/demo_II-2.mp4) 
 
 **Okruženje u kome je tutorijal isproban (30.11.2026.):**
 
@@ -511,8 +511,8 @@ U skladu sa pravilom 10 tutorijala:
 | Alat | Za šta je korišćen |
 |---|---|
 | Claude (claude.ai, Opus 5.5) | objašnjenje teme i dokumentacije, nacrt `CLAUDE.md`, `.claude/settings.json` i skripte `demo/mreza_test.py`, pomoć pri pisanju README-a, prezentacija (.pptx i .pdf), pomoć oko pokretanja na macOS-u |
-| (tema II-1) | aplikacija u `app/` i `tests/`; preuzeta iz zajedničkog repozitorijuma grupe, gde je opisano kako je nastala |
-| Claude Code | predmet tutorijala; korišćen u demonstraciji (scenariji iz odeljka 4.5) |
+| (tema II-1) | aplikacija u `app/` i `tests/`, preuzeta iz zajedničkog repozitorijuma grupe, gde je opisano kako je nastala |
+| Claude Code | predmet tutorijala, korišćen u demonstraciji (scenariji iz odeljka 4.5) |
 
 Sav materijal koji je napravio AI pročitan je i proveren. Konfiguracija i skripta su pokrenute i isprobane (rezultati i snimci u odeljku 4.5), a tvrdnje o ponašanju alata proverene su u zvaničnoj dokumentaciji (odeljak 10) i u demou. Gde se dokumentacija i dobijeni rezultati razlikuju, to je opisano u odeljku 6.
 
