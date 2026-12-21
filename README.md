@@ -48,7 +48,7 @@ Ovaj repozitorijum sadrži tutorijal o tome kako se alatu Claude Code trajno sao
 Claude Code nije samo četbot koji predlaže kod, nego **agent** koji sam pokreće komande u terminalu, menja fajlove i može da pristupi internetu, i to na računaru programera. Zbog toga se javljaju dve krajnosti:
 
 - **Agent pita za svaku akciju.** Posle mnogo potvrda programer počinje da odobrava bez čitanja, pa pitanje više ne štiti.
-- **Agent ne pita ništa.** Tada može da obriše fajlove, pročita fajl sa tajnama ili pošalje podatke na neki server, na primer ako pročita zlonameran sadržaj koji ga navede na to.
+- **Agent ne pita ništa.** Tada može da obriše fajlove, pročita fajl sa tajnama ili pošalje podatke na neki server.
 
 Pored toga, agent na početku svake sesije ne zna ništa o projektu. Ne zna kojom komandom se pokreću testovi, koje su konvencije i šta ne sme da dira.
 
@@ -490,7 +490,7 @@ Besplatna varijanta: Claude Code preko `ollama launch claude` sa besplatnim Olla
 
 1. **Pravila gledaju tekst komande.** Skripta koja sama otvori mrežu ne poklapa se sa `Bash(curl *)`. Pravu zaštitu daje tek sandbox.
 2. **`CLAUDE.md` je samo savet.** Model ga uglavnom poštuje, ali nema garancije.
-3. **Pravilo mora da odgovara tačnom obliku komande.** `python -m pytest` nije isto što i `pytest`; na Windowsu su potrebna posebna PowerShell pravila.
+3. **Pravilo mora da odgovara tačnom obliku komande.** `python -m pytest` nije isto što i `pytest`. Na Windowsu su potrebna posebna PowerShell pravila.
 4. **Sandbox je podrazumevano isključen** i ne radi na Windowsu bez WSL2. Takođe pokriva samo komande iz terminala, ne i ugrađene alate.
 5. **Allow pravila iz projektnog fajla** važe tek kada korisnik ukaže poverenje folderu (workspace trust), dok `deny` i `ask` važe odmah.
 6. **U režimu `auto` sandbox ne blokira uvek mrežu.** O domenima van liste odlučuje klasifikator (AI model), a ne korisnik. U demou je skripta u režimu `auto` stigla do interneta i sa uključenim sandboxom.
