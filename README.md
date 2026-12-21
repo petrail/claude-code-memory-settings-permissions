@@ -471,7 +471,7 @@ git restore .            # poništava izmene na fajlovima koji su u gitu
 
 ## 5. Preduslovi i troškovi
 
-Uslovi provereni: **30.11.2026.** (proveriti ponovo pred odbranu)
+Uslovi provereni: **21.12.2026.**
 
 | Stavka | Potrebno | Cena |
 |---|---|---|
